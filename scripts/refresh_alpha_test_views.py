@@ -3,7 +3,7 @@
 
 Source URLs come from the ALPHA_TEST_SOURCES environment variable.
 If that value is absent, the script exits without changing the data file.
-Period analytics stay manual.
+A platform is updated only when every listed post for that platform is fetched.
 """
 
 from __future__ import annotations
@@ -90,6 +90,14 @@ def fetch_tiktok_clip_views(url: str) -> int | None:
     return views
 
 
+def fetch_platform_views(platform_id: str, url: str) -> int | None:
+    if platform_id == "youtube":
+        return fetch_youtube_clip_views(url)
+    if platform_id == "tiktok":
+        return fetch_tiktok_clip_views(url)
+    raise ValueError(f"No public fetcher for {platform_id}")
+
+
 def load_sources() -> dict | None:
     raw = os.environ.get("ALPHA_TEST_SOURCES", "").strip()
     if not raw:
@@ -102,6 +110,31 @@ def load_sources() -> dict | None:
 
 def platform_index(data: dict) -> dict[str, dict]:
     return {platform["id"]: platform for platform in data.get("platforms", [])}
+
+
+def apply_platform_totals(platform: dict, clip_views: list[int]) -> None:
+    total = sum(clip_views)
+    counted = len(clip_views)
+    views = platform.setdefault("views", {})
+    views["value"] = total
+    platform["clipsPosted"] = counted
+    platform["averageViewsPerVideo"] = round(total / counted, 2)
+    platform.pop("latestPublicClipViews", None)
+
+
+def stamp_refresh(data: dict, now: datetime) -> None:
+    data["recordedOn"] = now.date().isoformat()
+    data["updatedOn"] = now.date().isoformat()
+    data["checkedAt"] = now.replace(microsecond=0).isoformat()
+    clips = 0
+    found = False
+    for platform in data.get("platforms", []):
+        if platform.get("clipsPosted") is not None:
+            clips += int(platform["clipsPosted"])
+            found = True
+        platform.pop("latestPublicClipViews", None)
+    if found:
+        data.setdefault("sampleSize", {})["clips"] = clips
 
 
 def main() -> int:
@@ -117,7 +150,6 @@ def main() -> int:
 
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
     platforms = platform_index(data)
-    today = datetime.now(timezone.utc).date().isoformat()
     successes = 0
     failures = 0
 
@@ -136,36 +168,34 @@ def main() -> int:
             continue
 
         clip_views: list[int] = []
+        platform_failed = False
         for url in urls:
             try:
-                if platform_id == "youtube":
-                    views = fetch_youtube_clip_views(url)
-                elif platform_id == "tiktok":
-                    views = fetch_tiktok_clip_views(url)
-                else:
-                    raise ValueError(f"No public fetcher for {platform_id}")
+                views = fetch_platform_views(platform_id, url)
                 if views is None:
                     raise ValueError("public view count was missing")
                 clip_views.append(views)
                 print(f"{platform_id}: refreshed one public clip view count")
             except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
+                platform_failed = True
                 failures += 1
                 print(f"{platform_id}: refresh failed", file=sys.stderr)
 
-        if clip_views:
-            total = sum(clip_views)
-            counted = len(clip_views)
-            platform["latestPublicClipViews"] = {
-                "asOf": today,
-                "views": total,
-                "clipsCounted": counted,
-            }
-            successes += 1
+        if platform_failed or len(clip_views) != len(urls):
+            print(f"{platform_id}: leaving previous numbers unchanged", file=sys.stderr)
+            continue
+
+        apply_platform_totals(platform, clip_views)
+        successes += 1
 
     if successes:
-        data["updatedOn"] = today
+        stamp_refresh(data, datetime.now(timezone.utc))
         DATA_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        print(f"updated {DATA_PATH.relative_to(ROOT)}")
+        try:
+            shown = DATA_PATH.relative_to(ROOT)
+        except ValueError:
+            shown = DATA_PATH
+        print(f"updated {shown}")
         return 0
 
     print("no public view counts were refreshed; data file left unchanged", file=sys.stderr)

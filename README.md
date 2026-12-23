@@ -15,7 +15,7 @@ View gain stays unknown until there is an earlier baseline to compare against. `
 
 ### Manual refresh
 
-`scripts/refresh_alpha_test_views.py` reads source URLs from the `ALPHA_TEST_SOURCES` environment variable. That value is not stored in this repository. If the variable is absent, the script skips and leaves the data file unchanged.
+`scripts/refresh_alpha_test_views.py` reads source URLs from the `ALPHA_TEST_SOURCES` environment variable. That value is not stored in this repository. If the variable is absent, the script skips and leaves the data file unchanged. A successful refresh updates the displayed fields: views, clips posted, and average views per video. A platform is updated only when every listed post for that platform is fetched. If any post fails, that platform keeps its previous numbers.
 
 `.github/workflows/refresh-alpha-test-views.yml` can run that script on demand. It does not run on a schedule.
 
