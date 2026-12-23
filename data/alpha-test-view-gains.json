@@ -2,25 +2,20 @@
   "label": "Alpha-test results",
   "recordedOn": "2026-12-22",
   "updatedOn": "2026-12-23",
-  "overall": {
-    "viewGains": 3128,
-    "views": 3128
-  },
   "sampleSize": {
     "testers": 1,
     "clips": null
   },
-  "clipsPosted": 2,
   "suggestedClipsKeptShare": null,
   "platforms": [
     {
       "id": "youtube",
       "name": "YouTube",
       "viewGains": {
-        "value": 2556,
-        "periodLabel": "Dec 18-21, 2026",
-        "start": "2026-12-18",
-        "end": "2026-12-21"
+        "value": null,
+        "periodLabel": null,
+        "start": null,
+        "end": null
       },
       "views": {
         "value": 2556,
@@ -29,29 +24,13 @@
         "end": "2026-12-21"
       },
       "dailyViews": [
-        {
-          "date": "2026-12-18",
-          "label": "Dec 18",
-          "views": 99
-        },
-        {
-          "date": "2026-12-19",
-          "label": "Dec 19",
-          "views": 787
-        },
-        {
-          "date": "2026-12-20",
-          "label": "Dec 20",
-          "views": 1545
-        },
-        {
-          "date": "2026-12-21",
-          "label": "Dec 21",
-          "views": 125
-        }
+        { "date": "2026-12-18", "label": "Dec 18", "views": 99 },
+        { "date": "2026-12-19", "label": "Dec 19", "views": 787 },
+        { "date": "2026-12-20", "label": "Dec 20", "views": 1545 },
+        { "date": "2026-12-21", "label": "Dec 21", "views": 125 }
       ],
-      "clipsPublished": null,
-      "averageViewsPerVideo": null,
+      "clipsPosted": 201,
+      "averageViewsPerVideo": 17.04,
       "audience": {
         "subscribers": 14,
         "followers": null,
@@ -59,27 +38,16 @@
         "lost": 0,
         "netGain": 1,
         "periodLabel": "Dec 18-21, 2026"
-      },
-      "latestPublicClipViews": {
-        "asOf": "2026-12-23",
-        "views": 10,
-        "clipsCounted": 1,
-        "averageViewsPerVideo": 10.0
-      },
-      "latestPublicAudience": {
-        "asOf": "2026-12-23",
-        "subscribers": 14,
-        "followers": null
       }
     },
     {
       "id": "tiktok",
       "name": "TikTok",
       "viewGains": {
-        "value": 572,
-        "periodLabel": "Dec 15-21, 2026",
-        "start": "2026-12-15",
-        "end": "2026-12-21"
+        "value": null,
+        "periodLabel": null,
+        "start": null,
+        "end": null
       },
       "views": {
         "value": 572,
@@ -88,8 +56,8 @@
         "end": "2026-12-21"
       },
       "dailyViews": null,
-      "clipsPublished": null,
-      "averageViewsPerVideo": null,
+      "clipsPosted": 100,
+      "averageViewsPerVideo": 32.61,
       "audience": {
         "subscribers": null,
         "followers": 211,
@@ -97,17 +65,6 @@
         "lost": null,
         "netGain": 1,
         "periodLabel": "Dec 19-21, 2026"
-      },
-      "latestPublicClipViews": {
-        "asOf": "2026-12-23",
-        "views": 87,
-        "clipsCounted": 1,
-        "averageViewsPerVideo": 87.0
-      },
-      "latestPublicAudience": {
-        "asOf": "2026-12-23",
-        "subscribers": null,
-        "followers": 211
       }
     }
   ]

@@ -6,24 +6,26 @@ Public site for [gameclipforge.com](https://gameclipforge.com).
 
 The homepage section reads `data/alpha-test-view-gains.json`. Update that file to change the numbers. Do not invent values.
 
-The Dec 22, 2026 baseline includes overall and per-platform view gains and views, plus subscriber or follower counts and gains. `sampleSize.testers` is 1. `sampleSize.clips` stays `null` until the clip count behind the period view totals is known. `clipsPosted` is 2, from the known published posts. `suggestedClipsKeptShare` stays `null` until that share is recorded. `clipsPublished` and `averageViewsPerVideo` stay `null` until those period values are known.
+The Dec 22, 2026 baseline records views per platform with each platform's own date range: YouTube 2,556 for Dec 18-21, 2026, and TikTok 572 for Dec 15-21, 2026. Those figures are period views, not view gains. View gain stays unknown until there is an earlier baseline to compare against.
 
-### Automatic refresh
+Average views per video and clips posted use the recorded public-video counts: YouTube 17.04 across 201 public videos and Shorts, and TikTok 32.61 across 100 public videos. YouTube streams are not included.
 
-`scripts/refresh_alpha_test_views.py` reads public clip pages listed in `data/alpha-test-sources.json` and writes latest public clip views into the data file. It needs no API keys.
+`sampleSize.testers` is 1. `suggestedClipsKeptShare` stays `null` until that share is recorded.
 
-`.github/workflows/refresh-alpha-test-views.yml` runs that script daily and on demand, then commits the data file when the public counts change.
+### Manual refresh
+
+`scripts/refresh_alpha_test_views.py` reads source URLs from the `ALPHA_TEST_SOURCES` environment variable. That value is not stored in this repository. If the variable is absent, the script skips and leaves the data file unchanged.
+
+`.github/workflows/refresh-alpha-test-views.yml` can run that script on demand. It does not run on a schedule.
 
 ### Still manual
 
-Period analytics cannot be refreshed from public pages without a platform login or API key:
+These values cannot be refreshed from public pages without a platform login or API key:
 
-- view gains and views for a date range
+- views for a date range
+- view gain, once an earlier baseline exists
 - daily views
 - subscriber or follower gains, losses, and net change
-- clips published in a period
-- average views per video for a period
-- sample-size clip counts for the period totals
+- clips posted
+- average views per video
 - share of suggested clips kept
-
-If a public page blocks the refresh, the previous data stays in place.

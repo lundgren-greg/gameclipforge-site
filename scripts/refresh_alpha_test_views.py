@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Refresh public alpha-test clip views into the local data file.
 
-Uses public pages only. No API keys. Period analytics stay manual.
+Source URLs come from the ALPHA_TEST_SOURCES environment variable.
+If that value is absent, the script exits without changing the data file.
+Period analytics stay manual.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -16,7 +19,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "alpha-test-view-gains.json"
-SOURCES_PATH = ROOT / "data" / "alpha-test-sources.json"
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -51,12 +53,11 @@ def youtube_video_id(url: str) -> str | None:
     return match.group(1) if match else None
 
 
-def fetch_youtube_clip_views(url: str) -> tuple[int | None, int | None]:
+def fetch_youtube_clip_views(url: str) -> int | None:
     video_id = youtube_video_id(url)
     if not video_id:
-        raise ValueError(f"Could not read a YouTube video id from {url}")
+        raise ValueError("Could not read a YouTube video id from a source URL")
     html = fetch(f"https://www.youtube.com/watch?v={video_id}")
-    views = None
     for pattern in (
         r'"originalViewCount":"(\d+)"',
         r'"videoViewCountRenderer":\{"viewCount":\{"simpleText":"([^"]+)"',
@@ -66,18 +67,11 @@ def fetch_youtube_clip_views(url: str) -> tuple[int | None, int | None]:
         if match:
             views = parse_int(match.group(1))
             if views is not None:
-                break
-    subscribers = None
-    sub_match = re.search(
-        r'"subscriberCountText":\{"accessibility":\{"accessibilityData":\{"label":"([^"]+)"',
-        html,
-    )
-    if sub_match:
-        subscribers = parse_int(sub_match.group(1))
-    return views, subscribers
+                return views
+    return None
 
 
-def fetch_tiktok_clip_views(url: str) -> tuple[int | None, int | None]:
+def fetch_tiktok_clip_views(url: str) -> int | None:
     html = fetch(url)
     match = re.search(
         r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">(.*?)</script>',
@@ -89,17 +83,21 @@ def fetch_tiktok_clip_views(url: str) -> tuple[int | None, int | None]:
     detail = payload.get("__DEFAULT_SCOPE__", {}).get("webapp.video-detail", {})
     item = (detail.get("itemInfo") or {}).get("itemStruct") or {}
     stats = item.get("stats") or {}
-    author_stats = item.get("authorStats") or {}
     views = parse_int(str(stats.get("playCount"))) if stats.get("playCount") is not None else None
-    followers = (
-        parse_int(str(author_stats.get("followerCount")))
-        if author_stats.get("followerCount") is not None
-        else None
-    )
     video_id_match = re.search(r"/video/(\d+)", url)
     if video_id_match and item.get("id") and str(item.get("id")) != video_id_match.group(1):
         raise ValueError("TikTok page returned a different video than requested")
-    return views, followers
+    return views
+
+
+def load_sources() -> dict | None:
+    raw = os.environ.get("ALPHA_TEST_SOURCES", "").strip()
+    if not raw:
+        return None
+    payload = json.loads(raw)
+    if not isinstance(payload, dict):
+        raise ValueError("ALPHA_TEST_SOURCES must be a JSON object")
+    return payload
 
 
 def platform_index(data: dict) -> dict[str, dict]:
@@ -107,8 +105,17 @@ def platform_index(data: dict) -> dict[str, dict]:
 
 
 def main() -> int:
+    try:
+        sources = load_sources()
+    except (ValueError, json.JSONDecodeError):
+        print("ALPHA_TEST_SOURCES is not valid JSON; data file left unchanged", file=sys.stderr)
+        return 1
+
+    if sources is None:
+        print("ALPHA_TEST_SOURCES is not set; skipping public clip refresh")
+        return 0
+
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    sources = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
     platforms = platform_index(data)
     today = datetime.now(timezone.utc).date().isoformat()
     successes = 0
@@ -116,7 +123,10 @@ def main() -> int:
 
     grouped: dict[str, list[str]] = {}
     for post in sources.get("posts", []):
-        grouped.setdefault(post["platform"], []).append(post["url"])
+        platform_id = post.get("platform")
+        url = post.get("url")
+        if platform_id and url:
+            grouped.setdefault(platform_id, []).append(url)
 
     for platform_id, urls in grouped.items():
         platform = platforms.get(platform_id)
@@ -126,27 +136,21 @@ def main() -> int:
             continue
 
         clip_views: list[int] = []
-        audience_subscribers = None
-        audience_followers = None
         for url in urls:
             try:
                 if platform_id == "youtube":
-                    views, subscribers = fetch_youtube_clip_views(url)
-                    if subscribers is not None:
-                        audience_subscribers = subscribers
+                    views = fetch_youtube_clip_views(url)
                 elif platform_id == "tiktok":
-                    views, followers = fetch_tiktok_clip_views(url)
-                    if followers is not None:
-                        audience_followers = followers
+                    views = fetch_tiktok_clip_views(url)
                 else:
                     raise ValueError(f"No public fetcher for {platform_id}")
                 if views is None:
                     raise ValueError("public view count was missing")
                 clip_views.append(views)
-                print(f"{platform_id}: {views} public views")
-            except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as error:
+                print(f"{platform_id}: refreshed one public clip view count")
+            except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
                 failures += 1
-                print(f"{platform_id}: refresh failed ({error})", file=sys.stderr)
+                print(f"{platform_id}: refresh failed", file=sys.stderr)
 
         if clip_views:
             total = sum(clip_views)
@@ -155,31 +159,17 @@ def main() -> int:
                 "asOf": today,
                 "views": total,
                 "clipsCounted": counted,
-                "averageViewsPerVideo": round(total / counted, 2),
             }
             successes += 1
-
-        latest_audience = platform.setdefault(
-            "latestPublicAudience",
-            {"asOf": None, "subscribers": None, "followers": None},
-        )
-        if audience_subscribers is not None or audience_followers is not None:
-            latest_audience["asOf"] = today
-            if audience_subscribers is not None:
-                latest_audience["subscribers"] = audience_subscribers
-            if audience_followers is not None:
-                latest_audience["followers"] = audience_followers
 
     if successes:
         data["updatedOn"] = today
         DATA_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         print(f"updated {DATA_PATH.relative_to(ROOT)}")
-    else:
-        print("no public view counts were refreshed; data file left unchanged", file=sys.stderr)
+        return 0
 
-    if failures and not successes:
-        return 1
-    return 0
+    print("no public view counts were refreshed; data file left unchanged", file=sys.stderr)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

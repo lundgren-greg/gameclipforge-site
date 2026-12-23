@@ -1,8 +1,6 @@
 name: Refresh alpha-test view counts
 
 on:
-  schedule:
-    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +15,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Refresh public clip views
+        env:
+          ALPHA_TEST_SOURCES: ${{ secrets.ALPHA_TEST_SOURCES }}
         run: python3 scripts/refresh_alpha_test_views.py
       - name: Commit data file if it changed
         run: |

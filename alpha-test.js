@@ -3,20 +3,9 @@
   if (!root) return;
 
   function formatNumber(value) {
-    return Number(value).toLocaleString("en-US");
-  }
-
-  function sumPlatform(platforms, key) {
-    var total = 0;
-    var found = false;
-    platforms.forEach(function (platform) {
-      var metric = platform[key];
-      if (metric && metric.value != null) {
-        total += Number(metric.value);
-        found = true;
-      }
+    return Number(value).toLocaleString("en-US", {
+      maximumFractionDigits: 2
     });
-    return found ? total : null;
   }
 
   function addMeta(list, label, value) {
@@ -35,32 +24,10 @@
     var platforms = data.platforms || [];
     root.replaceChildren();
 
-    var overallGain = data.overall && data.overall.viewGains != null
-      ? data.overall.viewGains
-      : sumPlatform(platforms, "viewGains");
-    var overallViews = data.overall && data.overall.views != null
-      ? data.overall.views
-      : sumPlatform(platforms, "views");
-
-    if (overallGain != null) {
-      var lead = document.createElement("p");
-      lead.className = "alpha-lead";
-      var leadValue = document.createElement("strong");
-      leadValue.textContent = formatNumber(overallGain);
-      var leadLabel = document.createElement("span");
-      leadLabel.textContent = "Overall view gain";
-      lead.appendChild(leadValue);
-      lead.appendChild(leadLabel);
-      root.appendChild(lead);
-    }
-
     var meta = document.createElement("dl");
     meta.className = "alpha-meta";
     var sample = data.sampleSize || {};
     if (sample.testers != null) addMeta(meta, "Testers", formatNumber(sample.testers));
-    if (sample.clips != null) addMeta(meta, "Clips", formatNumber(sample.clips));
-    if (overallViews != null) addMeta(meta, "Views", formatNumber(overallViews));
-    if (data.clipsPosted != null) addMeta(meta, "Clips posted", formatNumber(data.clipsPosted));
     if (data.suggestedClipsKeptShare != null) {
       addMeta(meta, "Suggested clips kept", formatNumber(data.suggestedClipsKeptShare) + "%");
     }
@@ -73,7 +40,7 @@
     table.appendChild(caption);
     var thead = document.createElement("thead");
     var headRow = document.createElement("tr");
-    ["Platform", "View gain", "Views"].forEach(function (label) {
+    ["Platform", "Views", "Average views per video", "Clips posted"].forEach(function (label) {
       var th = document.createElement("th");
       th.scope = "col";
       th.textContent = label;
@@ -81,23 +48,42 @@
     });
     thead.appendChild(headRow);
     table.appendChild(thead);
+
     var tbody = document.createElement("tbody");
     platforms.forEach(function (platform) {
       var row = document.createElement("tr");
       var name = document.createElement("th");
       name.scope = "row";
       name.textContent = platform.name;
+      if (platform.views && platform.views.periodLabel) {
+        var period = document.createElement("span");
+        period.className = "alpha-period";
+        period.textContent = platform.views.periodLabel;
+        name.appendChild(period);
+      }
       row.appendChild(name);
-      var gain = document.createElement("td");
-      gain.textContent = platform.viewGains && platform.viewGains.value != null
-        ? formatNumber(platform.viewGains.value)
-        : "—";
-      row.appendChild(gain);
+
       var views = document.createElement("td");
+      views.setAttribute("data-label", "Views");
       views.textContent = platform.views && platform.views.value != null
         ? formatNumber(platform.views.value)
         : "—";
       row.appendChild(views);
+
+      var average = document.createElement("td");
+      average.setAttribute("data-label", "Average views per video");
+      average.textContent = platform.averageViewsPerVideo != null
+        ? formatNumber(platform.averageViewsPerVideo)
+        : "—";
+      row.appendChild(average);
+
+      var clips = document.createElement("td");
+      clips.setAttribute("data-label", "Clips posted");
+      clips.textContent = platform.clipsPosted != null
+        ? formatNumber(platform.clipsPosted)
+        : "—";
+      row.appendChild(clips);
+
       tbody.appendChild(row);
     });
     table.appendChild(tbody);
@@ -111,7 +97,7 @@
     })
     .then(render)
     .catch(function () {
-      if (!root.querySelector(".alpha-lead")) {
+      if (!root.querySelector(".alpha-table")) {
         var error = document.createElement("p");
         error.className = "sub";
         error.textContent = "Alpha-test results are unavailable right now.";
