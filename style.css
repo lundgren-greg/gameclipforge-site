@@ -137,6 +137,11 @@ footer .brand { font-size: 20px; color: var(--text); }
   ol li p { grid-column: 2; }
 }
 
+.review { padding-block: clamp(44px, 5vw, 72px) 0; text-align: center; }
+.review p { margin: 12px auto 32px; color: var(--muted); font-size: clamp(18px, 2vw, 22px); }
+.review a { display: block; max-width: 928px; margin-inline: auto; cursor: zoom-in; }
+.review img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; }
+
 .signup { padding-block: 84px; }
 .signup-card { max-width: 760px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 44px; text-align: center; }
 .signup .sub { margin-top: 12px; color: var(--muted); font-size: 22px; }
