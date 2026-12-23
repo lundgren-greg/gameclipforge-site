@@ -4,14 +4,17 @@
 Source URLs come from the ALPHA_TEST_SOURCES environment variable.
 If that value is absent, the script exits without changing the data file.
 A platform is updated only when every listed post for that platform is fetched.
+YouTube counts are taken only when they belong to the requested video.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -24,6 +27,8 @@ USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/131.0.0.0 Safari/537.36"
 )
+FETCH_ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 1.0
 
 
 def fetch(url: str) -> str:
@@ -39,10 +44,22 @@ def fetch(url: str) -> str:
         return response.read().decode("utf-8", "replace")
 
 
+def fetch_with_retries(url: str) -> str:
+    last_error: Exception | None = None
+    for attempt in range(1, FETCH_ATTEMPTS + 1):
+        try:
+            return fetch(url)
+        except (urllib.error.URLError, TimeoutError, OSError) as error:
+            last_error = error
+            if attempt < FETCH_ATTEMPTS:
+                time.sleep(RETRY_DELAY_SECONDS * attempt)
+    raise urllib.error.URLError(f"fetch failed after {FETCH_ATTEMPTS} attempts") from last_error
+
+
 def parse_int(value: str | None) -> int | None:
     if value is None:
         return None
-    digits = re.sub(r"[^\d]", "", value)
+    digits = re.sub(r"[^\d]", "", str(value))
     if not digits:
         return None
     return int(digits)
@@ -53,26 +70,115 @@ def youtube_video_id(url: str) -> str | None:
     return match.group(1) if match else None
 
 
-def fetch_youtube_clip_views(url: str) -> int | None:
-    video_id = youtube_video_id(url)
-    if not video_id:
-        raise ValueError("Could not read a YouTube video id from a source URL")
-    html = fetch(f"https://www.youtube.com/watch?v={video_id}")
-    for pattern in (
-        r'"originalViewCount":"(\d+)"',
-        r'"videoViewCountRenderer":\{"viewCount":\{"simpleText":"([^"]+)"',
-        r'"viewCount":\{"simpleText":"([^"]+)"\}',
-    ):
-        match = re.search(pattern, html)
-        if match:
-            views = parse_int(match.group(1))
-            if views is not None:
-                return views
+def extract_json_object(html: str, marker: str) -> dict | None:
+    start_marker = html.find(marker)
+    if start_marker < 0:
+        return None
+    start = html.find("{", start_marker)
+    if start < 0:
+        return None
+    depth = 0
+    in_string = False
+    escape = False
+    for index, char in enumerate(html[start:], start):
+        if in_string:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                try:
+                    payload = json.loads(html[start : index + 1])
+                except json.JSONDecodeError:
+                    return None
+                return payload if isinstance(payload, dict) else None
     return None
 
 
+def entity_key_matches(key: str, video_id: str) -> bool:
+    padded = key + "=" * ((4 - len(key) % 4) % 4)
+    try:
+        raw = base64.b64decode(padded)
+    except (ValueError, TypeError):
+        return False
+    return video_id.encode("ascii") in raw
+
+
+def confirmed_youtube_views(html: str, video_id: str) -> set[int]:
+    counts: set[int] = set()
+    payload = extract_json_object(html, "ytInitialPlayerResponse") or {}
+    details = payload.get("videoDetails") or {}
+    if details.get("videoId") == video_id:
+        views = parse_int(details.get("viewCount"))
+        if views is not None:
+            counts.add(views)
+    microformat = ((payload.get("microformat") or {}).get("playerMicroformatRenderer") or {})
+    if microformat.get("externalVideoId") == video_id:
+        views = parse_int(microformat.get("viewCount"))
+        if views is not None:
+            counts.add(views)
+
+    for match in re.finditer(
+        r'"key":"([^"]+)","viewCount":\{"simpleText":"([^"]+)"',
+        html,
+    ):
+        if entity_key_matches(match.group(1), video_id):
+            views = parse_int(match.group(2))
+            if views is not None:
+                counts.add(views)
+
+    for match in re.finditer(r'"originalViewCount":"(\d+)"', html):
+        window = html[max(0, match.start() - 240) : match.end() + 80]
+        keys = re.findall(r'"entityKey":"([^"]+)"', window) + re.findall(r'"key":"([^"]+)"', window)
+        if any(entity_key_matches(key, video_id) for key in keys):
+            counts.add(int(match.group(1)))
+    return counts
+
+
+def choose_youtube_views(counts: set[int]) -> int:
+    if len(counts) == 1:
+        return next(iter(counts))
+    if len(counts) > 1:
+        raise ValueError("YouTube view count was inconsistent for the requested video")
+    raise ValueError("YouTube view count was missing for the requested video")
+
+
+def fetch_youtube_clip_views(url: str) -> int:
+    video_id = youtube_video_id(url)
+    if not video_id:
+        raise ValueError("Could not read a YouTube video id from a source URL")
+
+    counts: set[int] = set()
+    last_error: Exception | None = None
+    pages = (
+        f"https://www.youtube.com/watch?v={video_id}",
+        f"https://www.youtube.com/shorts/{video_id}",
+    )
+    for page in pages:
+        try:
+            html = fetch_with_retries(page)
+            counts.update(confirmed_youtube_views(html, video_id))
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as error:
+            last_error = error
+
+    if counts:
+        return choose_youtube_views(counts)
+    if isinstance(last_error, ValueError):
+        raise last_error
+    raise ValueError("YouTube fetch failed after retries") from last_error
+
+
 def fetch_tiktok_clip_views(url: str) -> int | None:
-    html = fetch(url)
+    html = fetch_with_retries(url)
     match = re.search(
         r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">(.*?)</script>',
         html,
@@ -176,7 +282,7 @@ def main() -> int:
                     raise ValueError("public view count was missing")
                 clip_views.append(views)
                 print(f"{platform_id}: refreshed one public clip view count")
-            except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
+            except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError):
                 platform_failed = True
                 failures += 1
                 print(f"{platform_id}: refresh failed", file=sys.stderr)
