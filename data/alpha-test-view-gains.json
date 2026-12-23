@@ -1,0 +1,46 @@
+{
+  "label": "Alpha-test results",
+  "scopeNote": "These results cover only videos made and posted for GameClipForge since Dec 18, 2026.",
+  "recordedOn": "2026-12-23",
+  "updatedOn": "2026-12-23",
+  "checkedAt": "2026-12-23T00:05:00-06:00",
+  "viewsLabel": "Views on posts",
+  "periodLabel": "Dec 18-22, 2026",
+  "sampleSize": {
+    "testers": 1,
+    "clips": 13
+  },
+  "suggestedClipsKeptShare": null,
+  "platforms": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "viewGains": {
+        "value": null
+      },
+      "views": {
+        "value": 2677,
+        "periodLabel": "Dec 18-22, 2026",
+        "start": "2026-12-18",
+        "end": "2026-12-22"
+      },
+      "clipsPosted": 7,
+      "averageViewsPerVideo": 382.43
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "viewGains": {
+        "value": null
+      },
+      "views": {
+        "value": 627,
+        "periodLabel": "Dec 18-22, 2026",
+        "start": "2026-12-18",
+        "end": "2026-12-22"
+      },
+      "clipsPosted": 6,
+      "averageViewsPerVideo": 104.5
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+name: Refresh alpha-test view counts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh public clip views
+        env:
+          ALPHA_TEST_SOURCES: ${{ secrets.ALPHA_TEST_SOURCES }}
+        run: python3 scripts/refresh_alpha_test_views.py
+      - name: Commit data file if it changed
+        run: |
+          if git diff --quiet -- data/alpha-test-view-gains.json; then
+            echo "No public view-count changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/alpha-test-view-gains.json
+          git commit -m "Refresh alpha-test public view counts"
+          git push
