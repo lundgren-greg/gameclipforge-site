@@ -2,6 +2,10 @@
 
 Public site for [gameclipforge.com](https://gameclipforge.com).
 
+## Keep website features up to date
+
+Whenever GameClipForge app features land on the app's main branch (`lundgren-greg/gameclipforge`), update the website features to match. List only features that are actually on that main branch. Do not advertise unmerged drafts. Keep the public wording abstract: describe what a player gets, not how GameClipForge works.
+
 ## Alpha-test results
 
 The homepage section reads `data/alpha-test-view-gains.json`. Update that file to change the numbers. Do not invent values.
