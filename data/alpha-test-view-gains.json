@@ -1,10 +1,14 @@
 {
   "label": "Alpha-test results",
-  "recordedOn": "2026-12-22",
+  "scopeNote": "These results cover only videos made and posted for GameClipForge since Dec 18, 2026.",
+  "recordedOn": "2026-12-23",
   "updatedOn": "2026-12-23",
+  "checkedAt": "2026-12-23T00:05:00-06:00",
+  "viewsLabel": "Views on posts",
+  "periodLabel": "Dec 18-22, 2026",
   "sampleSize": {
     "testers": 1,
-    "clips": null
+    "clips": 13
   },
   "suggestedClipsKeptShare": null,
   "platforms": [
@@ -12,60 +16,31 @@
       "id": "youtube",
       "name": "YouTube",
       "viewGains": {
-        "value": null,
-        "periodLabel": null,
-        "start": null,
-        "end": null
+        "value": null
       },
       "views": {
-        "value": 2556,
-        "periodLabel": "Dec 18-21, 2026",
+        "value": 2677,
+        "periodLabel": "Dec 18-22, 2026",
         "start": "2026-12-18",
-        "end": "2026-12-21"
+        "end": "2026-12-22"
       },
-      "dailyViews": [
-        { "date": "2026-12-18", "label": "Dec 18", "views": 99 },
-        { "date": "2026-12-19", "label": "Dec 19", "views": 787 },
-        { "date": "2026-12-20", "label": "Dec 20", "views": 1545 },
-        { "date": "2026-12-21", "label": "Dec 21", "views": 125 }
-      ],
-      "clipsPosted": 201,
-      "averageViewsPerVideo": 17.04,
-      "audience": {
-        "subscribers": 14,
-        "followers": null,
-        "gained": 1,
-        "lost": 0,
-        "netGain": 1,
-        "periodLabel": "Dec 18-21, 2026"
-      }
+      "clipsPosted": 7,
+      "averageViewsPerVideo": 382.43
     },
     {
       "id": "tiktok",
       "name": "TikTok",
       "viewGains": {
-        "value": null,
-        "periodLabel": null,
-        "start": null,
-        "end": null
+        "value": null
       },
       "views": {
-        "value": 572,
-        "periodLabel": "Dec 15-21, 2026",
-        "start": "2026-12-15",
-        "end": "2026-12-21"
+        "value": 627,
+        "periodLabel": "Dec 18-22, 2026",
+        "start": "2026-12-18",
+        "end": "2026-12-22"
       },
-      "dailyViews": null,
-      "clipsPosted": 100,
-      "averageViewsPerVideo": 32.61,
-      "audience": {
-        "subscribers": null,
-        "followers": 211,
-        "gained": null,
-        "lost": null,
-        "netGain": 1,
-        "periodLabel": "Dec 19-21, 2026"
-      }
+      "clipsPosted": 6,
+      "averageViewsPerVideo": 104.5
     }
   ]
 }

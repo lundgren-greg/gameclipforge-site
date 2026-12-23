@@ -4,46 +4,41 @@
 
   function formatNumber(value) {
     return Number(value).toLocaleString("en-US", {
+      minimumFractionDigits: Number(value) % 1 ? 2 : 0,
       maximumFractionDigits: 2
     });
-  }
-
-  function addMeta(list, label, value) {
-    var item = document.createElement("div");
-    item.className = "alpha-meta-item";
-    var dt = document.createElement("dt");
-    dt.textContent = label;
-    var dd = document.createElement("dd");
-    dd.textContent = value;
-    item.appendChild(dt);
-    item.appendChild(dd);
-    list.appendChild(item);
   }
 
   function render(data) {
     var platforms = data.platforms || [];
     root.replaceChildren();
 
-    var meta = document.createElement("dl");
-    meta.className = "alpha-meta";
-    var sample = data.sampleSize || {};
-    if (sample.testers != null) addMeta(meta, "Testers", formatNumber(sample.testers));
-    if (data.suggestedClipsKeptShare != null) {
-      addMeta(meta, "Suggested clips kept", formatNumber(data.suggestedClipsKeptShare) + "%");
+    if (data.scopeNote) {
+      var scope = document.createElement("p");
+      scope.className = "alpha-scope";
+      scope.textContent = data.scopeNote;
+      root.appendChild(scope);
     }
-    if (meta.childNodes.length) root.appendChild(meta);
 
     var table = document.createElement("table");
     table.className = "alpha-table";
     var caption = document.createElement("caption");
-    caption.textContent = "Views per platform";
+    caption.textContent = "Views on GameClipForge posts";
     table.appendChild(caption);
+
     var thead = document.createElement("thead");
     var headRow = document.createElement("tr");
-    ["Platform", "Views", "Average views per video", "Clips posted"].forEach(function (label) {
+    var viewsHeader = data.viewsLabel || "Views on posts";
+    ["Platform", viewsHeader, "Average views per video", "Clips posted"].forEach(function (label, index) {
       var th = document.createElement("th");
       th.scope = "col";
       th.textContent = label;
+      if (index === 1 && data.periodLabel) {
+        var period = document.createElement("span");
+        period.className = "alpha-period";
+        period.textContent = data.periodLabel;
+        th.appendChild(period);
+      }
       headRow.appendChild(th);
     });
     thead.appendChild(headRow);
@@ -55,16 +50,10 @@
       var name = document.createElement("th");
       name.scope = "row";
       name.textContent = platform.name;
-      if (platform.views && platform.views.periodLabel) {
-        var period = document.createElement("span");
-        period.className = "alpha-period";
-        period.textContent = platform.views.periodLabel;
-        name.appendChild(period);
-      }
       row.appendChild(name);
 
       var views = document.createElement("td");
-      views.setAttribute("data-label", "Views");
+      views.setAttribute("data-label", data.periodLabel ? viewsHeader + " · " + data.periodLabel : viewsHeader);
       views.textContent = platform.views && platform.views.value != null
         ? formatNumber(platform.views.value)
         : "—";

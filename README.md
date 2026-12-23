@@ -6,11 +6,12 @@ Public site for [gameclipforge.com](https://gameclipforge.com).
 
 The homepage section reads `data/alpha-test-view-gains.json`. Update that file to change the numbers. Do not invent values.
 
-The Dec 22, 2026 baseline records views per platform with each platform's own date range: YouTube 2,556 for Dec 18-21, 2026, and TikTok 572 for Dec 15-21, 2026. Those figures are period views, not view gains. View gain stays unknown until there is an earlier baseline to compare against.
+The current results count only public posts made for GameClipForge and published Dec 18-22, 2026. They are lifetime public view counts of those posts, checked Dec 23, 2026. They are not channel-wide dashboard totals and not view gains.
 
-Average views per video and clips posted use the recorded public-video counts: YouTube 17.04 across 201 public videos and Shorts, and TikTok 32.61 across 100 public videos. YouTube streams are not included.
+- YouTube: 7 posts, 2,677 views, average views per video 382.43
+- TikTok: 6 posts, 627 views, average views per video 104.50
 
-`sampleSize.testers` is 1. `suggestedClipsKeptShare` stays `null` until that share is recorded.
+View gain stays unknown until there is an earlier baseline to compare against. `suggestedClipsKeptShare` stays `null` until that share is recorded.
 
 ### Manual refresh
 
@@ -20,12 +21,10 @@ Average views per video and clips posted use the recorded public-video counts: Y
 
 ### Still manual
 
-These values cannot be refreshed from public pages without a platform login or API key:
+These values cannot be refreshed from public pages without a source list and, for some metrics, a platform login or API key:
 
-- views for a date range
+- views on the GameClipForge posts
 - view gain, once an earlier baseline exists
-- daily views
-- subscriber or follower gains, losses, and net change
 - clips posted
 - average views per video
 - share of suggested clips kept

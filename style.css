@@ -92,17 +92,20 @@ ol h3 { font-size: 25px; }
 ol p { margin-top: 10px; color: var(--muted); font-size: 20px; }
 
 .alpha-test { background: var(--panel); border-block: 1px solid var(--line); padding-block: 84px; }
-.alpha-meta { margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 18px 36px; }
-.alpha-meta-item { display: grid; gap: 2px; }
-.alpha-meta dt { color: var(--muted); font-size: 16px; font-weight: 600; }
-.alpha-meta dd { margin: 0; font-size: 24px; font-weight: 700; }
-.alpha-table { width: min(760px, 100%); margin-top: 28px; border-collapse: collapse; }
+.alpha-scope { margin-top: 14px; color: var(--muted); font-size: 18px; max-width: 760px; }
+.alpha-table { width: 100%; max-width: 760px; margin-top: 24px; border-collapse: collapse; table-layout: fixed; }
 .alpha-table caption { caption-side: top; text-align: left; margin-bottom: 10px; color: var(--muted); font-size: 16px; font-weight: 600; }
-.alpha-table th, .alpha-table td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 18px; vertical-align: top; }
+.alpha-table th, .alpha-table td { padding: 12px 8px 12px 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 18px; vertical-align: top; }
+.alpha-table thead th { overflow-wrap: break-word; }
+.alpha-table tbody th { overflow-wrap: normal; white-space: nowrap; }
 .alpha-table thead th { color: var(--muted); font-weight: 600; }
 .alpha-table td, .alpha-table tbody th { font-weight: 700; }
 .alpha-table td:nth-child(n+2), .alpha-table th:nth-child(n+2) { text-align: right; }
-.alpha-period { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.alpha-period { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.alpha-table th:first-child, .alpha-table td:first-child { width: 24%; }
+.alpha-table th:nth-child(2), .alpha-table td:nth-child(2) { width: 32%; }
+.alpha-table th:nth-child(3), .alpha-table td:nth-child(3) { width: 26%; }
+.alpha-table th:nth-child(4), .alpha-table td:nth-child(4) { width: 18%; }
 
 .closing { padding-block: 84px; text-align: center; }
 .closing p { margin-top: 14px; color: var(--muted); font-size: 22px; }
@@ -116,14 +119,12 @@ footer .brand { font-size: 20px; color: var(--text); }
   .benefits, ol { grid-template-columns: 1fr; }
   .stage { padding-block: 64px 72px; }
   .about, .setup, .closing, .alpha-test { padding-block: 60px; }
-  .alpha-table, .alpha-table tbody, .alpha-table tr, .alpha-table th, .alpha-table td { display: block; width: 100%; }
-  .alpha-table caption { display: block; width: 100%; }
-  .alpha-table thead { display: none; }
-  .alpha-table tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .alpha-table th, .alpha-table td { padding: 6px 0; border-bottom: 0; font-size: 18px; }
-  .alpha-table td, .alpha-table td:nth-child(n+2) { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; text-align: right; }
-  .alpha-table td::before { content: attr(data-label); color: var(--muted); font-size: 15px; font-weight: 600; text-align: left; }
-  .alpha-period { font-size: 14px; }
+  .alpha-scope { font-size: 16px; }
+  .alpha-table { max-width: 100%; }
+  .alpha-table th, .alpha-table td { padding: 8px 6px 8px 4px; font-size: 13px; }
+  .alpha-table th:first-child, .alpha-table td:first-child { padding-left: 0; }
+  .alpha-table thead th { font-size: 11px; line-height: 1.25; }
+  .alpha-table .alpha-period { font-size: 10px; white-space: nowrap; }
   .bar { flex-wrap: wrap; padding-block: 14px; min-height: 0; }
   header .bar { flex-direction: column; align-items: flex-start; }
   .brand { font-size: 23px; }
