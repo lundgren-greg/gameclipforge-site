@@ -8,6 +8,12 @@ Whenever GameClipForge app features land on the app's main branch (`lundgren-gre
 
 ## Alpha-test results
 
+The homepage `#alpha-test` section and the header **Alpha test** link are behind the `SHOW_ALPHA_TEST` feature flag in `flags.js`. The flag defaults to `false`, so visitors do not see the section or the nav link. The section HTML, CSS, `data/` files, and `alpha-test.js` stay in the repo.
+
+To show the section on the public site, set `SHOW_ALPHA_TEST` to `true` in `flags.js`, then commit and deploy.
+
+To preview the section without changing the default, open the homepage with `?alpha_test=1` (also accepts `true` or `yes`), for example `https://gameclipforge.com/?alpha_test=1`.
+
 The homepage section reads `data/alpha-test-view-gains.json`. Update that file to change the numbers. Do not invent values.
 
 The current results count only public posts made for GameClipForge and published Dec 18-22, 2026. They are lifetime public view counts of those posts, checked Dec 23, 2026. They are not channel-wide dashboard totals and not view gains.
