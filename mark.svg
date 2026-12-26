@@ -1,11 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
-  <defs>
-    <linearGradient id="glow" x1="0" y1="0" x2=".75" y2="1">
-      <stop stop-color="#d3baff"/>
-      <stop offset=".5" stop-color="#a479ff"/>
-      <stop offset="1" stop-color="#7141ff"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#glow)" d="M4 10 21 1l19 11-7 4-12-7-10 6v14l10 6 12-7v-4l7-4v12L21 43 4 33Z"/>
-  <path fill="#c9acff" d="M16 14v16l14-8Z"/>
+  <path fill="#DBDBDB" d="M4 10 21 1l19 11-7 4-12-7-10 6v14l10 6 12-7v-4l7-4v12L21 43 4 33Z"/>
+  <path fill="#FFFFFF" d="M16 14v16l14-8Z"/>
 </svg>
